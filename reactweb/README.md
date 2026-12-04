@@ -1,12 +1,12 @@
 # reactweb
 
-A minimal React + TypeScript website built with [Vite](https://vite.dev/). The page is split into two sections stacked vertically, each taking up half the height of the browser window. The top section shows the products from the `pyapi` project as a table with each unit price excl. and incl. VAT; the bottom section holds an editable order list: click **Lägg till**, pick a product and a quantity, click **Spara** to add the row, and click **Remove** on a row to delete it. The rows are shown as a table with a price incl. VAT per row, and the total of all rows sits in the table footer, aligned under the row prices. Prices and VAT are calculated by `pyapi`. **Beställ** opens a customer form (name and address) below the list; submitting it sends the order to `pyapi` (`POST /api/orders`, which saves it as a text file), then shows a thank-you message and empties the order. Both sections are centered horizontally, with a line between them. The products table is also centered vertically in the top half; the order list starts at the top of the bottom half, just below the line.
+A minimal React + TypeScript website built with [Vite](https://vite.dev/). The page is split into two sections stacked vertically, each taking up half the height of the browser window. The top section shows the products from the `pyapi` project as a table with each unit price excl. and incl. VAT; the bottom section holds an editable order list: click **Lägg till**, pick a product and a quantity, click **Spara** to add the row, and click **Ta bort** on a row to delete it. The rows are shown as a table with a price incl. VAT per row, and the total of all rows sits in the table footer, aligned under the row prices. Prices and VAT are calculated by `pyapi`. **Beställ** opens a customer form (name and address) below the list; submitting it sends the order to `pyapi` (`POST /api/orders`, which saves it as a text file), then shows a thank-you message and empties the order. Both sections are centered horizontally, with a line between them. The products table is also centered vertically in the top half; the order list starts at the top of the bottom half, just below the line.
 
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (includes npm)
 
-- The `pyapi` project (`../pyapi`), running on http://127.0.0.1:7071, for the products, prices and orders. It is an Azure Functions app and needs Python 3.12 and [Azure Functions Core Tools](https://github.com/Azure/azure-functions-core-tools) v4 (`func`); see its README.
+- The `pyapi` project (`../pyapi`), running on http://127.0.0.1:9000, for the products, prices and orders. It is an Azure Functions app and needs Python 3.12 and [Azure Functions Core Tools](https://github.com/Azure/azure-functions-core-tools) v4 (`func`); see its README.
 
 Check your versions:
 
@@ -40,7 +40,7 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 func start
 ```
 
-Starts `pyapi` on http://127.0.0.1:7071; all its routes start with `/api`. The website reads the products from its `GET /api/products` endpoint. If the API is not running, the top section shows an error message instead of the list.
+Starts `pyapi` on http://127.0.0.1:9000; all its routes start with `/api`. The website reads the products from its `GET /api/products` endpoint. If the API is not running, the top section shows an error message instead of the list.
 
 ### 3. Run in development mode
 
@@ -48,7 +48,7 @@ Starts `pyapi` on http://127.0.0.1:7071; all its routes start with `/api`. The w
 npm run dev
 ```
 
-Starts the Vite dev server at http://localhost:5173 with hot module replacement, so changes in `src/` show up in the browser right away. Requests to `/api/*` are forwarded to http://127.0.0.1:7071 (see [Calling the API](#calling-the-api)). Stop it with `Ctrl+C`.
+Starts the Vite dev server at http://localhost:5173 with hot module replacement, so changes in `src/` show up in the browser right away. Requests to `/api/*` are forwarded to http://127.0.0.1:9000 (see [Calling the API](#calling-the-api)). Stop it with `Ctrl+C`.
 
 ### 4. Build for production
 
@@ -132,7 +132,7 @@ All calls to `pyapi` live in `src/api/`; components import from there and never 
 | `App.tsx` | `App` | component (default export) | Fetches the products once on mount and keeps `products`, `isLoading` and `error` in state. Once the products have loaded, it calls `fetchTotalPrice(id, 1)` for each product and stores the unit price incl. VAT in `pricesInclVat`, one product at a time as the responses arrive. Cancels all requests with an `AbortController` if it unmounts. Renders the two half-height sections and passes the data to `ProductList` and `OrderList`. |
 | `components/ProductList.tsx` | `priceFormatter` | constant | Formats prices as Swedish kronor (`sv-SE`, `SEK`). |
 | `components/ProductList.tsx` | `PricesInclVat` | type (exported) | Unit price incl. VAT per product id: a number, `null` if the calculation failed, or no entry while it is pending. |
-| `components/ProductList.tsx` | `ProductList` | component (default export) | Props `products`, `pricesInclVat`, `isLoading`, `error`. Shows "Loading products…", "Could not load products: …", "No products found." or a table (`data-table`) with the columns **Produkt**, **Pris ex. moms** (the `price` from `GET /api/products`, which is excl. VAT) and **Pris ink. moms** (from `pricesInclVat`; "calculating…" or "Saknas..." when there is no number). |
+| `components/ProductList.tsx` | `ProductList` | component (default export) | Props `products`, `pricesInclVat`, `isLoading`, `error`. Shows "Hämtar produkter…", "Kunde inte hämta produkter: …", "Inga produkter hittades…" or a table (`data-table`) with the columns **Produkt**, **Pris ex. moms** (the `price` from `GET /api/products`, which is excl. VAT) and **Pris ink. moms** (from `pricesInclVat`; "beräknar…" or "Saknas..." when there is no number). |
 | `components/OrderList.tsx` | `priceFormatter` | constant | Formats prices as Swedish kronor (`sv-SE`, `SEK`); same as in `ProductList.tsx`. |
 | `components/OrderList.tsx` | `OrderRow` | interface | One saved row: `productId`, `quantity`, `totalPrice` (incl. VAT, `null` while calculating or on error), `priceError`. |
 | `components/OrderList.tsx` | `sumAmounts` | function | Adds amounts in whole cents, so floating-point errors do not add up in the total. |
@@ -156,9 +156,9 @@ From top to bottom it shows the heading **Beställning** (`<h2>`), the **Lägg t
 1. **Lägg till** opens a form with a **Produkt** dropdown ("Välj en...") and an **Antal** field (default 1). The button is disabled until the products have loaded.
 2. **Spara** is enabled once a product is selected and the quantity is a whole number of 1 or more. Pressing Enter in the form also saves. If the product is already in the list, the quantity is added to that row; otherwise a new row is appended. The form then closes, and `fetchTotalPrice` asks `pyapi` for the price of the row's full quantity incl. VAT (25 %, rounded by `pyapi`).
 3. **Avbryt** closes the form without saving.
-4. **Remove** on a row deletes it.
+4. **Ta bort** on a row deletes it.
 5. **Beställ** (class `order-button`) sits on its own line below the table, with 1.5rem of space above it. It is disabled while the list is empty. Clicking it replaces the button with `CustomerForm`; the order table stays visible above it.
-6. In `CustomerForm`, **Skicka beställning** validates the fields. If they are valid, `OrderList.placeOrder` calls `createOrder` with the customer and every row's `productId` and `quantity`. While the request runs, the button reads "Skickar…", and **Skicka beställning**, **Avbryt**, **Lägg till** and every **Remove** are disabled, so the order cannot change mid-request.
+6. In `CustomerForm`, **Skicka beställning** validates the fields. If they are valid, `OrderList.placeOrder` calls `createOrder` with the customer and every row's `productId` and `quantity`. While the request runs, the button reads "Skickar…", and **Skicka beställning**, **Avbryt**, **Lägg till** and every **Ta bort** are disabled, so the order cannot change mid-request.
    - **Success (201):** `OrderList` empties the list, closes the form and shows "Tack för din beställning, <Förnamn>!" (`role="status"`, class `order-confirmation`). The total and file name in `pyapi`'s response are not shown. The message disappears when **Lägg till** or **Beställ** is clicked again.
    - **Failure** (error status or `pyapi` not reachable): the form stays open with everything the customer typed, and "Beställningen kunde inte skickas: <pyapi's message>" is shown above the buttons (`role="alert"`), so the customer can correct or retry.
 7. **Avbryt** in the customer form closes it, clears any send error and brings back the **Beställ** button. If every row is removed while the form is open, the form closes too.
@@ -177,19 +177,19 @@ From top to bottom it shows the heading **Beställning** (`<h2>`), the **Lägg t
 
 Values are trimmed before validation. Each field is limited to 100 characters (`maxLength` on the input and a check in `validateCustomer`), matching `pyapi`'s own limit. The form uses `noValidate` and validates in code on submit, so the error messages are in Swedish (e.g. "Förnamn måste fyllas i.") instead of the browser's language. Each message is shown under its field (class `field-error`) and linked with `aria-describedby`, and the field gets `aria-invalid`. `autoComplete` lets browsers fill in saved name and address details.
 
-The rows are a `<table class="data-table order-table">` with the columns **Produkt** (name looked up from `products` by `productId`), **Antal**, **Pris ink. moms** and a column for the **Remove** button, e.g. `Vetebröd | 2 | 12,48 kr | Remove`. While the request is running the price reads "calculating…"; if it fails it reads "Saknas...", and hovering over it shows `pyapi`'s error message. A response is only stored if the row still has the quantity the request was sent for, so a slow, outdated response cannot overwrite a newer one.
+The rows are a `<table class="data-table order-table">` with the columns **Produkt** (name looked up from `products` by `productId`), **Antal**, **Pris ink. moms** and a column for the **Ta bort** button, e.g. `Vetebröd | 2 | 12,48 kr | Ta bort`. While the request is running the price reads "beräknar…"; if it fails it reads "Saknas...", and hovering over it shows `pyapi`'s error message. A response is only stored if the row still has the quantity the request was sent for, so a slow, outdated response cannot overwrite a newer one.
 
-The **Total** row is in the table's `<tfoot>`, in the same column as the row prices, so the amounts line up. Both tables share the `data-table` style in `index.css`: a line under the header row, amount columns (class `amount`) right-aligned with tabular digits (`font-variant-numeric: tabular-nums`) so the digits line up, and in the order table a line above the footer that separates the total from the rows. `order-table` only adds the space above the order table. The total is the sum of all row prices incl. VAT. It reads "calculating…" while any row price is pending, and "Saknas..." if any row price failed. The total is added up in the browser (in whole cents) from the prices `pyapi` returned; the VAT rate is only defined in `pyapi`.
+The **Totalt** row is in the table's `<tfoot>`, in the same column as the row prices, so the amounts line up. Both tables share the `data-table` style in `index.css`: a line under the header row, amount columns (class `amount`) right-aligned with tabular digits (`font-variant-numeric: tabular-nums`) so the digits line up, and in the order table a line above the footer that separates the total from the rows. `order-table` only adds the space above the order table. The total is the sum of all row prices incl. VAT. It reads "beräknar…" while any row price is pending, and "Saknas..." if any row price failed. The total is added up in the browser (in whole cents) from the prices `pyapi` returned; the VAT rate is only defined in `pyapi`.
 
 ### Calling the API
 
-`pyapi` sends no CORS headers, so the browser would block a page on http://localhost:5173 from calling http://127.0.0.1:7071 directly. During development the Vite dev server proxies instead: the browser requests `/api/products` from Vite (same origin), and Vite forwards it unchanged to http://127.0.0.1:7071/api/products (`pyapi`'s routes start with `/api` too). The proxy target is `127.0.0.1`, not `localhost`, because `func start` only listens on IPv4 and Node may resolve `localhost` to the IPv6 address `::1`.
+`pyapi` sends no CORS headers, so the browser would block a page on http://localhost:5173 from calling http://127.0.0.1:9000 directly. During development the Vite dev server proxies instead: the browser requests `/api/products` from Vite (same origin), and Vite forwards it unchanged to http://127.0.0.1:9000/api/products (`pyapi`'s routes start with `/api` too). The proxy target is `127.0.0.1`, not `localhost`, because `func start` only listens on IPv4 and Node may resolve `localhost` to the IPv6 address `::1`.
 
 ```mermaid
 sequenceDiagram
     participant B as Browser (App, OrderList)
     participant V as Vite dev server :5173
-    participant G as pyapi :7071
+    participant G as pyapi :9000
     B->>V: GET /api/products
     V->>G: GET /api/products
     G-->>V: 200 [{ id, name, price }, ...]
@@ -251,7 +251,7 @@ Solid arrows are imports. Dotted arrows are either a type-only import (`import t
 - **Non-component modules / hooks**: camelCase (`useSomething.ts`, `formatDate.ts`).
 - **API modules**: one file per API resource in `src/api/`, named `<resource>Api.ts` (`productApi.ts`, `orderApi.ts`). Functions that read data are named `fetch<Resource>` (`fetchProducts`, `fetchTotalPrice`), functions that create data `create<Resource>` (`createOrder`). Request and response types are named after what they hold (`Product`, `TotalPrice`, `Order`, `CreatedOrder`). Types shared by components and the API (`Customer`) live in `src/api/`, so components depend on the API module and never the other way round.
 - **Variables and functions**: camelCase, functions start with a verb (`fetchProducts`); **module-level config constants**: UPPER_SNAKE_CASE (`API_BASE_URL`).
-- **Domain names follow the API in code**: `Product`, `products`, `productId`, `fetchProducts`, so the code in both projects uses the same words (`pyapi` renamed "article" to "product"). **Text shown to users is mostly Swedish and says "produkt"** ("Produkt", "Pris ex. moms", "Pris ink. moms", "Beställning", "Lägg till", "Antal", "Välj en...", "Spara", "Avbryt", "inga produkter valda.", "Beställ", and the customer form: "Kunduppgifter", "Förnamn", "Efternamn", "Gatuadress", "Postnummer", "Ort", "Skicka beställning", its error messages and the thank-you message). Some texts are still in English: "Remove", "Total", "calculating…", "Loading products…", "Could not load products: …", "No products found." and the screen-reader-only "Actions" column header.
+- **Domain names follow the API in code**: `Product`, `products`, `productId`, `fetchProducts`, so the code in both projects uses the same words (`pyapi` renamed "article" to "product"). **Text shown to users is mostly Swedish and says "produkt"** ("Produkt", "Pris ex. moms", "Pris ink. moms", "Beställning", "Lägg till", "Antal", "Välj en...", "Spara", "Avbryt", "inga produkter valda.", "Ta bort", "Totalt", "beräknar…", "Hämtar produkter…", "Kunde inte hämta produkter: …", "Inga produkter hittades…", "Beställ", and the customer form: "Kunduppgifter", "Förnamn", "Efternamn", "Gatuadress", "Postnummer", "Ort", "Skicka beställning", its error messages and the thank-you message). The only text still in English is the screen-reader-only "Actions" column header.
 - **Environment variables**: `VITE_` prefix (required by Vite to expose them to the browser), UPPER_SNAKE_CASE (`VITE_API_URL`).
 - **Types and interfaces**: PascalCase, props types as `<Component>Props`. Customer fields use English camelCase names in code (`firstName`, `postalCode`) and Swedish labels on screen.
 - **Callback props**: `on<Event>` (`onSubmit`, `onCancel`).
@@ -268,8 +268,8 @@ docker build -t reactweb .
 docker run --rm -p 8080:80 --add-host=host.docker.internal:host-gateway reactweb
 ```
 
-Then open http://localhost:8080. By default `/api` goes to `http://host.docker.internal:7071`, which is a pyapi (`func start`) running on the host. `--add-host` is needed on Linux; Docker Desktop provides that name on its own. To use another pyapi address, set `API_URL`:
+Then open http://localhost:8080. By default `/api` goes to `http://host.docker.internal:9000`, which is a pyapi (`func start`) running on the host. `--add-host` is needed on Linux; Docker Desktop provides that name on its own. To use another pyapi address, set `API_URL`:
 
 ```bash
-docker run --rm -p 8080:80 -e API_URL=http://pyapi:7071 reactweb
+docker run --rm -p 8080:80 -e API_URL=http://pyapi:9000 reactweb
 ```

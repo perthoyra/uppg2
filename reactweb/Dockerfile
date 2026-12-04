@@ -16,7 +16,7 @@ FROM nginx:1.29-alpine
 
 # Where nginx forwards /api/* (pyapi). Override with `-e API_URL=...`.
 # The default reaches a pyapi running on the Docker host (see README).
-ENV API_URL=http://host.docker.internal:7071
+ENV API_URL=http://host.docker.internal:9000
 
 # The nginx image runs envsubst on /etc/nginx/templates/*.template at startup
 # and writes the result to /etc/nginx/conf.d/.

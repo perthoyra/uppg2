@@ -31,7 +31,7 @@ function sumAmounts(amounts: number[]): number {
  * Editable list of selected products. "Add" opens a form to pick a product
  * and a quantity; "Save" adds the row (or adds to the quantity of an existing
  * row for the same product) and asks pyapi for its price incl. VAT; each row
- * has a "Remove" button. A total of all rows is shown below the list.
+ * has a "Ta bort" button. A total of all rows is shown below the list.
  * "Beställ" opens CustomerForm below the list; submitting it sends the order
  * to pyapi (POST /api/orders), then confirms it and empties the list.
  */
@@ -151,13 +151,13 @@ function OrderList({ products }: OrderListProps) {
 
   function rowPrice(row: OrderRow): string {
     if (row.priceError !== null) return 'Saknas...'
-    if (row.totalPrice === null) return 'calculating…'
+    if (row.totalPrice === null) return 'beräknar…'
     return priceFormatter.format(row.totalPrice)
   }
 
   function totalText(): string {
     if (hasPriceError) return 'Saknas...'
-    if (isTotalPending) return 'calculating…'
+    if (isTotalPending) return 'beräknar…'
     return priceFormatter.format(total)
   }
 
@@ -244,7 +244,7 @@ function OrderList({ products }: OrderListProps) {
                     onClick={() => removeRow(row.productId)}
                     disabled={isSubmitting}
                   >
-                    Remove
+                    Ta bort
                   </button>
                 </td>
               </tr>
@@ -253,7 +253,7 @@ function OrderList({ products }: OrderListProps) {
           <tfoot>
             <tr>
               <th scope="row" colSpan={2}>
-                Total
+                Totalt
               </th>
               <td className="amount" title={hasPriceError ? 'A row price could not be calculated' : undefined}>
                 <strong>{totalText()}</strong>
