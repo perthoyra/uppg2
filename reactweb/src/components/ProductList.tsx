@@ -19,16 +19,16 @@ interface ProductListProps {
 }
 
 function priceInclVatText(productId: string, pricesInclVat: PricesInclVat): string {
-  if (!(productId in pricesInclVat)) return 'calculating…'
+  if (!(productId in pricesInclVat)) return 'beräknar…'
   const price = pricesInclVat[productId]
   return price === null ? 'Saknas...' : priceFormatter.format(price)
 }
 
 /** Read-only table of all products with their unit price excl. and incl. VAT. */
 function ProductList({ products, pricesInclVat, isLoading, error }: ProductListProps) {
-  if (isLoading) return <p>Loading products…</p>
-  if (error) return <p role="alert">Could not load products: {error}</p>
-  if (products.length === 0) return <p>No products found.</p>
+  if (isLoading) return <p>Hämtar produkter…</p>
+  if (error) return <p role="alert">Kunde inte hämta produkter: {error}</p>
+  if (products.length === 0) return <p>Inga produkter hittades…</p>
 
   return (
     <table className="data-table">
