@@ -1,0 +1,24 @@
+# Files left out of the package that `func azure functionapp publish` uploads.
+# Only host.json, requirements.txt, function_app.py, handlers/ and storage/ are needed on Azure.
+
+# Python environments and caches (Azure installs requirements.txt itself)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Order files written when running locally (customer data)
+order/
+
+# Old Go builds
+*.exe
+
+# Local-only settings, tooling and docs
+local.settings.json
+.env
+.git/
+.gitignore
+.github/
+.vscode/
+README.md
+rest.http

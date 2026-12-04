@@ -1,0 +1,129 @@
+# baseUrl and functionKey come from REST Client environments in
+# .vscode/settings.json (ignored by git, so the function key is never committed):
+#   no environment selected ($shared) -> http://127.0.0.1:9000/api, empty key (func start)
+#   "azure"                           -> https://<function-app-name>.azurewebsites.net/api + key
+# Switch environment with "Rest Client: Switch Environment" or the status bar.
+# The key is sent as x-functions-key on every request; only Azure checks it.
+# Use 127.0.0.1, not localhost: func start only listens on IPv4, and REST Client
+# may resolve localhost to the IPv6 address ::1 and get no connection.
+#
+# If .vscode/settings.json is missing (for example after a fresh clone), create it:
+#   {
+#     "rest-client.environmentVariables": {
+#       "$shared": { "baseUrl": "http://127.0.0.1:9000/api", "functionKey": "" },
+#       "azure":   { "baseUrl": "https://<function-app-name>.azurewebsites.net/api",
+#                    "functionKey": "<function key>" }
+#     }
+#   }
+#
+# Don't use {{$dotenv ...}} here: REST Client 0.25.1 hangs forever (no response)
+# when the .http file is on another drive than VS Code and there is no .env file.
+
+# Start the API first, in a terminal in the repository root, and keep it running
+# while you send requests (no response = func start is not running):
+#   .venv\Scripts\Activate.ps1      (Linux/macOS: source .venv/bin/activate)
+#   func start                      (or Ctrl+Shift+B in VS Code)
+# Wait for the "Functions:" list before sending. "Process reporting unhealthy ...
+# AzureWebJobsStorage" in its log is harmless locally.
+#
+# Working examples for every endpoint. Every request has its expected status
+# and body in an "Expected:" comment.
+
+###############################################################################
+# GET /api/products
+###############################################################################
+
+### Get all products
+# Expected: 200 [{"id":"1","name":"Vetebröd","price":4.99},{"id":"2","name":"Lantbröd","price":6.5},{"id":"3","name":"Rågbröd","price":5.75},{"id":"4","name":"Fullkonsbröd","price":7.75},{"id":"5","name":"Surdegsbröd","price":6.25}]
+GET {{baseUrl}}/products
+x-functions-key: {{functionKey}}
+
+###############################################################################
+# POST /api/calculate-total-price
+# Price for one product × quantity, with 25% VAT added.
+###############################################################################
+
+### Calculate price for a single product
+# Expected: 200 {"priceExclVat":9.98,"vat":2.5,"totalPrice":12.48}
+POST {{baseUrl}}/calculate-total-price
+x-functions-key: {{functionKey}}
+Content-Type: application/json
+
+{
+  "productId": "1",
+  "quantity": 2
+}
+
+### Calculate price, VAT rounded half up to whole cents (1.625 -> 1.63)
+# Expected: 200 {"priceExclVat":6.5,"vat":1.63,"totalPrice":8.13}
+POST {{baseUrl}}/calculate-total-price
+x-functions-key: {{functionKey}}
+Content-Type: application/json
+
+{
+  "productId": "2",
+  "quantity": 1
+}
+
+###############################################################################
+# POST /api/orders
+# Saves the order as order/firstname_lastname_yyyyMMdd.txt in the repository
+# root (date in Swedish time) and returns the file name and totals. VAT 25% on
+# the summed lines. <yyyyMMdd> below stands for today's date. The file names
+# shown are for the first run of the day: later runs get _2, _3 ... (delete the
+# files in order/ to start over).
+###############################################################################
+
+### Create an order
+# Expected: 201 {"orderFile":"anna-maria_svensson_<yyyyMMdd>.txt","priceExclVat":15.73,"vat":3.93,"totalPrice":19.66}
+POST {{baseUrl}}/orders
+x-functions-key: {{functionKey}}
+Content-Type: application/json
+
+{
+  "firstName": "Anna Maria",
+  "lastName": "Svensson",
+  "streetAddress": "Storgatan 1",
+  "postalCode": "111 22",
+  "city": "Stockholm",
+  "products": [
+    { "productId": "1", "quantity": 2 },
+    { "productId": "3", "quantity": 1 }
+  ]
+}
+
+### Same customer again on the same day: a counter is added, nothing is overwritten
+# Expected: 201 {"orderFile":"anna-maria_svensson_<yyyyMMdd>_2.txt","priceExclVat":15.73,"vat":3.93,"totalPrice":19.66}
+# (_3, _4 ... on later runs)
+POST {{baseUrl}}/orders
+x-functions-key: {{functionKey}}
+Content-Type: application/json
+
+{
+  "firstName": "Anna Maria",
+  "lastName": "Svensson",
+  "streetAddress": "Storgatan 1",
+  "postalCode": "111 22",
+  "city": "Stockholm",
+  "products": [
+    { "productId": "1", "quantity": 2 },
+    { "productId": "3", "quantity": 1 }
+  ]
+}
+
+### Name with å/ä/ö and a hyphen, VAT rounded half up (4.6875 -> 4.69)
+# Expected: 201 {"orderFile":"åsa_lind-berg_<yyyyMMdd>.txt","priceExclVat":18.75,"vat":4.69,"totalPrice":23.44}
+POST {{baseUrl}}/orders
+x-functions-key: {{functionKey}}
+Content-Type: application/json
+
+{
+  "firstName": "Åsa",
+  "lastName": "Lind-Berg",
+  "streetAddress": "Kungsgatan 5",
+  "postalCode": "411 19",
+  "city": "Göteborg",
+  "products": [
+    { "productId": "5", "quantity": 3 }
+  ]
+}

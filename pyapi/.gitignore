@@ -1,0 +1,38 @@
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+
+# --- Old Go builds (the project was Go before) ------------------------------
+*.exe
+
+# --- Secrets & local settings (never commit) -------------------------------
+.env
+.env.*
+*.env
+*.pfx
+*.p12
+*.pem
+*.key
+# Azure Functions local settings (may hold connection strings; see README)
+local.settings.json
+
+# --- Order files written by POST /api/orders (customer data, never commit) -
+/order/
+
+# --- Logs -----------------------------------------------------------------
+*.log
+
+# --- Editors & OS ---------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+.python_packages

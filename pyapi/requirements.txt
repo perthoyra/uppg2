@@ -1,0 +1,9 @@
+# Packages installed by Azure when the app is deployed, and locally with
+# pip install -r requirements.txt. Both are open source (MIT / Apache-2.0).
+# Versions are pinned so every deploy installs the versions tested locally.
+
+# Azure Functions Python library (HttpRequest, HttpResponse, FunctionApp)
+azure-functions==1.26.0
+
+# Time zone database for zoneinfo, so Europe/Stockholm loads on hosts without one (Windows)
+tzdata==2026.6

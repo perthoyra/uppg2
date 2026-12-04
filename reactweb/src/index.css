@@ -1,0 +1,105 @@
+body {
+  margin: 0;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+main > section {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Centers the product list (top) and the order list (bottom) in their halves. */
+.top-section,
+.bottom-section {
+  display: flex;
+  justify-content: center;
+  align-items: safe center;
+}
+
+/* Line between the top and bottom halves. The order list starts at the top of
+   its half, just below the line, instead of being centered vertically. */
+.bottom-section {
+  border-top: 1px solid currentColor;
+  align-items: flex-start;
+  padding-top: 1rem;
+}
+
+/* Shared table style for the product list and the order list. */
+.data-table {
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.25rem 0.75rem;
+  text-align: left;
+}
+
+/* Numbers are right-aligned so the digits (and the order total) line up. */
+.data-table .amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lines under the header row and above a total row. */
+.data-table thead th {
+  border-bottom: 1px solid currentColor;
+}
+
+.data-table tfoot th,
+.data-table tfoot td {
+  border-top: 1px solid currentColor;
+}
+
+/* Order list: space between the Add button / form and the table. */
+.order-table {
+  margin-top: 1rem;
+}
+
+/* "Beställ" button: on its own line, with space between it and the order table. */
+.order-button {
+  display: block;
+  margin-top: 1.5rem;
+}
+
+/* Customer form, shown below the order table instead of the "Beställ" button. */
+.customer-form {
+  margin-top: 1.5rem;
+}
+
+.customer-form fieldset {
+  margin: 0 0 1rem;
+}
+
+/* One field per line: label above the input, error message below it. */
+.customer-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.5rem;
+}
+
+.field-error {
+  color: #c00;
+  font-size: 0.875rem;
+}
+
+.order-confirmation {
+  margin-top: 1.5rem;
+  font-weight: bold;
+}
+
+/* Hidden on screen but still read by screen readers. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
